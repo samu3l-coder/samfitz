@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SamFitz Gym Dashboard</title>
+  <link href="https://cdn.lineicons.com/4.0/lineicons.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,800;1,600&display=swap" rel="stylesheet" />
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ff4d4d">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-image: url("gym-background.jpg.jpg");
+      background-repeat: no-repeat;
+      background-position: center bottom;
+      background-size: cover;
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    a {
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    ul,
+    li {
+      list-style: none;
+    }
+
+    .wrapper {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar */
+    #sidebar {
+      width: 264px;
+      background-color: #222;
+      color: white;
+      height: calc(100vh - 80px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: #555 #222;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.5);
+      transition: width 0.3s ease;
+      margin-bottom: 80px;
+    }
+
+    #sidebar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    #sidebar::-webkit-scrollbar-thumb {
+      background-color: #555;
+      border-radius: 3px;
+    }
+
+    #sidebar.collapsed {
+      width: 70px;
+    }
+
+    #sidebar.collapsed .sidebar-logo,
+    #sidebar.collapsed .sidebar-header,
+    #sidebar.collapsed .sidebar-dropdown,
+    #sidebar.collapsed .sidebar-link span {
+      display: none;
+    }
+
+    .sidebar-logo {
+      padding: 1.2rem 1.5rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-header {
+      font-size: 0.75rem;
+      color: #aaa;
+      padding: 1rem 1.5rem .4rem;
+      text-transform: uppercase;
+    }
+
+    a.sidebar-link {
+      padding: .7rem 1.5rem;
+      color: #ddd;
+      display: block;
+      position: relative;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    .sidebar-link i {
+      margin-right: 10px;
+    }
+
+    .sidebar-link.active,
+    .sidebar-link:hover {
+      background-color: #292929;
+      border-radius: 4px;
+      color: #fff;
+    }
+
+    .sidebar-dropdown {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease;
+      padding-left: 1.5rem;
+    }
+
+    .has-dropdown::after {
+      content: '';
+      border: solid #aaa;
+      border-width: 0 2px 2px 0;
+      display: inline-block;
+      padding: 4px;
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%) rotate(45deg);
+      transition: transform 0.3s;
+    }
+
+    .has-dropdown.active::after {
+      transform: translateY(-50%) rotate(-135deg);
+    }
+
+    .has-dropdown.active+.sidebar-dropdown {
+      max-height: 500px;
+    }
+
+    /* Main */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding-bottom: 120px;
+    }
+
+    .dashboard-navbar {
+      padding: 1.89rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(0, 0, 0, 0.3);
+      font-weight: 600;
+      font-size: 1.44rem;
+      display: flex;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .toggle-btn {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.5rem;
+      margin-right: 1rem;
+      cursor: pointer;
+    }
+
+    .toggle-btn:hover {
+      color: #ff4d4d;
+    }
+
+    /* Content */
+    .content {
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .exercise-card {
+      background: rgba(0, 0, 0, 0.6);
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+      animation: fadeIn 0.5s ease-in-out;
+    }
+
+    .exercise-card h2 {
+      margin-bottom: 0.8rem;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #ff4d4d;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .exercise-card p {
+      margin-bottom: 1rem;
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+
+    .btn-link {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      background: #ff4d4d;
+      color: white;
+      font-weight: 600;
+      border-radius: 8px;
+      transition: background 0.3s;
+    }
+
+    .btn-link:hover {
+      background: #e63e3e;
+    }
+
+    /* FIXED FOOTER */
+    footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.75);
+      padding: 1rem 1.5rem;
+      text-align: center;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.9rem;
+      color: #ccc;
+      z-index: 9999;
+    }
+
+    footer a {
+      color: #ff4d4d;
+      margin: 0 8px;
+      font-weight: 500;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    .social-icon {
+      font-size: 1.3rem;
+      margin-left: 10px;
+      color: #ff4d4d;
+      transition: 0.3s ease;
+    }
+
+    .social-icon:hover {
+      color: white;
+      transform: scale(1.2);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrapper">
+
+    <!-- Sidebar -->
+    <aside id="sidebar">
+      <div class="sidebar-logo">
+        SamFitz<br>
+        <small style="font-size:0.7rem; color:#ff4d4d;">Where Someone Fitz</small>
+      </div>
+
+      <ul class="sidebar-nav">
+        <li class="sidebar-header">Pages</li>
+        <li><a href="#" class="sidebar-link active" onclick="loadHome()"><i class="lni lni-home"></i> <span>Home</span></a></li>
+
+        <li class="sidebar-header">Exercise</li>
+
+        <li>
+          <a href="#" class="sidebar-link has-dropdown"><i class="lni lni-dumbbell"></i> <span>Dumbbell</span></a>
+          <ul class="sidebar-dropdown">
+            <li><a href="#" class="sidebar-link" onclick="loadExercise('Bicep Curl')">Bicep Curl</a></li>
+            <li><a href="#" class="sidebar-link" onclick="loadExercise('Shoulder Press')">Shoulder Press</a></li>
+            <li><a href="#" class="sidebar-link" onclick="loadExercise('Dumbbell Squats')">Dumbbell Squats</a></li>
+          </ul>
+        </li>
+
+        <li>
+          <a href="#" class="sidebar-link has-dropdown"><i class="lni lni-bolt"></i> <span>Treadmill</span></a>
+          <ul class="sidebar-dropdown">
+            <li><a href="#" class="sidebar-link" onclick="loadExercise('Warm-up Jog')">Warm-up Jog</a></li>
+            <li><a href="#" class="sidebar-link" onclick="loadExercise('Sprints')">Sprints</a></li>
+            <li><a href="#" class="sidebar-link" onclick="loadExercise('Incline Walk')">Incline Walk</a></li>
+          </ul>
+        </li>
+
+        <li>
+          <a href="#" class="sidebar-link has-dropdown"><i class="lni lni-link"></i> <span>Resistance Band</span></a>
+          <ul class="sidebar-dropdown">
+            <li><a href="#" class="sidebar-link" onclick="loadExercise('Band Row')">Band Row</a></li>
+            <li><a href="#" class="sidebar-link" onclick="loadExercise('Chest Fly')">Chest Fly</a></li>
+            <li><a href="#" class="sidebar-link" onclick="loadExercise('Glute Kickback')">Glute Kickback</a></li>
+          </ul>
+        </li>
+
+        <li class="sidebar-header">Info</li>
+        <li><a href="#" class="sidebar-link" onclick="loadAbout()"><i class="lni lni-information"></i> <span>About</span></a></li>
+        <li><a href="#" class="sidebar-link" onclick="loadContact()"><i class="lni lni-phone"></i> <span>Contact Us</span></a></li>
+      </ul>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main">
+      <nav class="dashboard-navbar">
+        <button class="toggle-btn" type="button"><i class="lni lni-grid-alt"></i></button>
+        SamFitz Gym Dashboard
+      </nav>
+
+      <main class="content" id="content">
+        <div class="exercise-card">
+          <h2><i class="lni lni-hand"></i> Welcome to SamFitz Gym</h2>
+          <p>Track your workouts, browse exercises, and stay motivated with our interactive dashboard.</p>
+          <h2><i class="lni lni-flag"></i> Our Mission</h2>
+          <p>To empower individuals to achieve their fitness goals by providing accessible, personalized, and engaging workout resources.</p>
+          <h2><i class="lni lni-eye"></i> Our Vision</h2>
+          <p>To become a leading fitness platform that inspires healthy living and motivates people worldwide to stay active and strong.</p>
+          <h2><i class="lni lni-target"></i> Goals & Objectives</h2>
+          <p>• Provide structured and progressive workout programs for all fitness levels.<br>
+            • Offer detailed exercise tutorials to ensure proper form and reduce injury.<br>
+            • Encourage a healthy lifestyle by integrating nutrition guidance and wellness tips.<br>
+            • Create an engaging and interactive environment to keep users motivated and consistent.</p>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- FIXED FOOTER -->
+  <footer>
+    <p>© 2025 SamFitz Gym. All rights reserved.</p>
+    <p>
+      📍 San Juan St. San Jose, Candon City |
+      📧 support@samfitz.com |
+      📞 +63 939 609 8807 |
+      <a href="https://facebook.com" target="_blank" class="social-icon"><i class="lni lni-facebook"></i></a>
+      <a href="https://instagram.com" target="_blank" class="social-icon"><i class="lni lni-instagram-original"></i></a>
+    </p>
+  </footer>
+
+  <script>
+    // Exercise data
+    const exerciseData = {
+      "Bicep Curl": { title: "Bicep Curl", description: "Stand straight with a dumbbell in each hand. Curl the weights while contracting your biceps. Lower slowly back to start.", link: "https://www.youtube.com/watch?v=sAq_ocpRh_I" },
+      "Shoulder Press": { title: "Shoulder Press", description: "Hold dumbbells at shoulder height, palms forward. Press upwards until arms are extended. Lower slowly.", link: "https://www.youtube.com/watch?v=B-aVuyhvLHU" },
+      "Dumbbell Squats": { title: "Dumbbell Squats", description: "Hold dumbbells by your sides, squat down keeping chest up, then push through heels to stand.", link: "https://www.youtube.com/watch?v=UXJrBgI2RxA" },
+      "Warm-up Jog": { title: "Warm-up Jog", description: "Light jog for 5–10 minutes on treadmill to warm up muscles.", link: "https://www.youtube.com/shorts/0_QAg7rEv10" },
+      "Sprints": { title: "Sprints", description: "High-speed treadmill sprints for 20–30 seconds, rest 60–90 seconds. Repeat 6–10 rounds.", link: "https://www.youtube.com/shorts/0_QAg7rEv10" },
+      "Incline Walk": { title: "Incline Walk", description: "Set incline 10–15%, brisk walk for 15–30 minutes. Great for glutes & hamstrings.", link: "https://www.youtube.com/shorts/JGzA6FPzZS8" },
+      "Band Row": { title: "Band Row", description: "Anchor band low, pull handles to torso, squeeze shoulder blades together.", link: "https://www.youtube.com/watch?v=LSkyinhmA8k" },
+      "Chest Fly": { title: "Chest Fly", description: "Anchor band at shoulder level. Extend arms to side, bring together in front with slight elbow bend.", link: "https://www.youtube.com/shorts/PqoL7FOD_Aw" },
+      "Glute Kickback": { title: "Glute Kickback", description: "Anchor band low, attach to ankle, kick leg back squeezing glute. Repeat both sides.", link: "https://www.youtube.com/shorts/pOZtZYVJphw" }
+    };
+
+    function loadExercise(name) {
+      const e = exerciseData[name];
+      document.getElementById("content").innerHTML = `<div class="exercise-card"><h2>${e.title}</h2><p>${e.description}</p><a class="btn-link" href="${e.link}" target="_blank">🎥 Watch Tutorial</a></div>`;
+    }
+
+    function loadHome() {
+      document.getElementById("content").innerHTML = `<div class="exercise-card"><h2><i class="lni lni-hand"></i> Welcome to SamFitz Gym</h2><p>Track your workouts, browse exercises, and stay motivated with our interactive dashboard.</p><h2><i class="lni lni-flag"></i> Our Mission</h2><p>To empower individuals to achieve their fitness goals by providing accessible, personalized, and engaging workout resources.</p><h2><i class="lni lni-eye"></i> Our Vision</h2><p>To become a leading fitness platform that inspires healthy living and motivates people worldwide to stay active and strong.</p><h2><i class="lni lni-target"></i> Goals & Objectives</h2><p>• Provide structured and progressive workout programs for all fitness levels.<br>• Offer detailed exercise tutorials to ensure proper form and reduce injury.<br>• Encourage a healthy lifestyle by integrating nutrition guidance and wellness tips.<br>• Create an engaging and interactive environment to keep users motivated and consistent.</p></div>`;
+    }
+
+    function loadAbout() {
+      document.getElementById("content").innerHTML = `<div class="exercise-card"><h2>About SamFitz</h2><p>SamFitz is a fitness-focused platform dedicated to helping individuals maximize their training. With structured programs, detailed tutorials, and modern workout plans, we aim to make fitness engaging and sustainable.</p></div>`;
+    }
+
+    function loadContact() {
+      document.getElementById("content").innerHTML = `<div class="exercise-card"><h2>Contact Us</h2><form style="display:flex; flex-direction:column; gap:1rem;"><input type="text" placeholder="Your Name" required style="padding:10px; border-radius:8px; border:none; outline:none;"><input type="email" placeholder="Your Email" required style="padding:10px; border-radius:8px; border:none; outline:none;"><textarea placeholder="Your Message" rows="4" required style="padding:10px; border-radius:8px; border:none; outline:none;"></textarea><button type="submit" style="padding:0.7rem 1.2rem; border:none; background:#ff4d4d; color:white; font-weight:600; border-radius:8px; cursor:pointer;">Send Message</button></form></div>`;
+    }
+
+    document.querySelectorAll(".has-dropdown").forEach(link => {
+      link.addEventListener("click", function (e) {
+        e.preventDefault();
+        this.classList.toggle("active");
+      });
+    });
+
+    document.querySelector(".toggle-btn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    });
+
+    // PWA: register service worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js")
+        .then(() => console.log("Service Worker registered"))
+        .catch((err) => console.log("Service Worker registration failed:", err));
+    }
+
+    // PWA: install prompt
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const installBtn = document.createElement("button");
+      installBtn.innerText = "Install SamFitz Gym App";
+      installBtn.style.cssText = "position:fixed;bottom:100px;right:20px;padding:10px 20px;background:#ff4d4d;color:white;border:none;border-radius:8px;cursor:pointer;z-index:1000;";
+      document.body.appendChild(installBtn);
+
+      installBtn.addEventListener("click", () => {
+        installBtn.style.display = "none";
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(() => {
+          deferredPrompt = null;
+        });
+      });
+    });
+  </script>
+</body>
+</html>
